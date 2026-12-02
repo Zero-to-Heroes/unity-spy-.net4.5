@@ -407,6 +407,84 @@ namespace HackF5.UnitySpy.HearthstoneLib.Detail.Deck
             return image["CollectionManager"]["s_instance"]["m_decks"];
         }
 
+        // CollectionDeckSlot.m_count is Dictionary<TPremiumVariantCombination, int>.
+        // The copy total is the sum of the values (see CollectionDeckSlot.Count).
+        // Older builds stored the same total as List<int> indexed by premium.
+        internal static int SumSlotCopies(object slot)
+        {
+            var managed = slot as IManagedObjectInstance;
+            if (managed == null)
+            {
+                return 0;
+            }
+
+            return SumCopies(managed.GetValue<IManagedObjectInstance>("m_count", false));
+        }
+
+        private static int SumCopies(IManagedObjectInstance counts)
+        {
+            if (counts == null)
+            {
+                return 0;
+            }
+
+            var entries = counts.GetValue<object>("_entries", false);
+            if (entries is object[] entryObjects)
+            {
+                int entryCount = counts.GetValue<int>("_count", false);
+                if (entryCount <= 0)
+                {
+                    return 0;
+                }
+
+                var copies = 0;
+                var limit = Math.Min(entryCount, entryObjects.Length);
+                for (var i = 0; i < limit; i++)
+                {
+                    if (!(entryObjects[i] is IManagedObjectInstance entry))
+                    {
+                        continue;
+                    }
+
+                    // Free dictionary slots keep a negative hashCode and a stale value.
+                    if (entry.GetValue<int>("hashCode", false) < 0)
+                    {
+                        continue;
+                    }
+
+                    copies += entry.GetValue<int>("value", false);
+                }
+
+                return copies;
+            }
+
+            int countsSize = counts.GetValue<int>("_size", false);
+            var countItems = countsSize > 0 ? counts.GetValue<object>("_items", false) : null;
+            if (countItems is int[] intCounts)
+            {
+                var copies = 0;
+                for (var j = 0; j < countsSize && j < intCounts.Length; j++)
+                {
+                    copies += intCounts[j];
+                }
+
+                return copies;
+            }
+
+            if (countItems is object[] boxedCounts)
+            {
+                var copies = 0;
+                for (var j = 0; j < countsSize && j < boxedCounts.Length; j++)
+                {
+                    copies += (int)boxedCounts[j];
+                }
+
+                return copies;
+            }
+
+            return 0;
+        }
+
         public static Deck GetDynamicDeck(dynamic deck, bool debug = false)
         {
             if (deck == null)
@@ -430,26 +508,7 @@ namespace HackF5.UnitySpy.HearthstoneLib.Detail.Deck
                     continue;
                 }
 
-                var copies = 0;
-                var counts = card.GetValue<IManagedObjectInstance>("m_count");
-                // Hoisted out of the loop: each indexer access re-reads the whole array from process memory.
-                int countsSize = counts?.GetValue<int>("_size") ?? 0;
-                var countItems = countsSize > 0 ? counts.GetValue<object>("_items") : null;
-                if (countItems is int[] intCounts)
-                {
-                    for (var j = 0; j < countsSize; j++)
-                    {
-                        copies += intCounts[j];
-                    }
-                }
-                else if (countItems is object[] boxedCounts)
-                {
-                    for (var j = 0; j < countsSize; j++)
-                    {
-                        copies += (int)boxedCounts[j];
-                    }
-                }
-
+                var copies = SumSlotCopies(card);
                 if (copies <= 0)
                 {
                     continue;
@@ -532,14 +591,7 @@ namespace HackF5.UnitySpy.HearthstoneLib.Detail.Deck
                 {
                     var sideboardCardMem = cardsItems[j];
                     var sideboardCardId = sideboardCardMem["m_cardId"];
-                    var sideboardCardCount = sideboardCardMem["m_count"];
-                    var total = 0;
-                    int sideboardCardCountSize = sideboardCardCount["_size"];
-                    var sideboardCardCountItems = sideboardCardCount["_items"];
-                    for (int k = 0; k < sideboardCardCountSize; k++)
-                    {
-                        total += sideboardCardCountItems[k];
-                    }
+                    var total = SumSlotCopies(sideboardCardMem);
                     for (int k = 0; k < total; k++)
                     {
                         sideboardCards.Add(sideboardCardId);

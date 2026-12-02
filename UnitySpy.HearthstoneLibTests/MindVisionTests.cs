@@ -116,8 +116,12 @@
         [TestMethod]
         public void TestGetActiveDeck()
         {
-            var deck = new MindVision().GetActiveDeck(null);
+            var deck = new MindVision().GetActiveDeck(2783144284);
             Assert.IsNotNull(deck);
+            Assert.IsTrue(deck.DeckList != null && deck.DeckList.Count > 0, "Active deck list should contain cards.");
+            var concrete = deck as HackF5.UnitySpy.HearthstoneLib.Detail.Deck.Deck;
+            Console.WriteLine(
+                $"Active deck id={deck.DeckId} name={deck.Name} cards={deck.DeckList.Count} sideboards={concrete?.Sideboards?.Count ?? 0} sample={string.Join(",", deck.DeckList.Take(8))}");
         }
 
         [TestMethod]

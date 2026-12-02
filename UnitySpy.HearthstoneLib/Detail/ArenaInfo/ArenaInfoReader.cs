@@ -284,15 +284,7 @@
             {
                 var item = items[i];
                 var cardId = item["m_cardId"];
-                // Count is stored separately for normal + golden + diamond
-                var cardCount = 0;
-                var count = item["m_count"];
-                var countSize = count["_size"];
-                var countItems = count["_items"];
-                for (var j = 0; j < countSize; j++)
-                {
-                    cardCount += countItems[j];
-                }
+                var cardCount = ActiveDeckReader.SumSlotCopies(item);
                 for (var j = 0; j < cardCount; j++)
                 {
                     decklist.Add(cardId);
@@ -685,20 +677,14 @@
                         continue;
                     }
 
-                    var count = slot["m_count"];
                     var cardId = slot["m_cardId"];
-                    var countSize = count["_size"];
-                    var countItems = countSize > 0 ? count["_items"] : null;
-                    for (var j = 0; j < countSize; j++)
+                    var countItem = ActiveDeckReader.SumSlotCopies(slot);
+                    if (countItem > 0)
                     {
-                        var countItem = countItems[j];
-                        if (countItem > 0)
+                        numberOfCardsInDeck += countItem;
+                        for (var k = 0; k < countItem; k++)
                         {
-                            numberOfCardsInDeck += countItem;
-                            for (var k = 0; k < countItem; k++)
-                            {
-                                cardIds.Append("-" + cardId);
-                            }
+                            cardIds.Append("-" + cardId);
                         }
                     }
                 }
@@ -729,18 +715,12 @@
                     for (var i = 0; i < numberOfDifferentCardsInRedraftDeck; i++)
                     {
                         var slot = redraftSlotItems[i];
-                        var count = slot["m_count"];
                         var cardId = slot["m_cardId"];
-                        var countSize = count["_size"];
-                        var countItems = countSize > 0 ? count["_items"] : null;
-                        for (var j = 0; j < countSize; j++)
+                        var countItem = ActiveDeckReader.SumSlotCopies(slot);
+                        numberOfCardsInRedraftDeck += countItem;
+                        for (var k = 0; k < countItem; k++)
                         {
-                            var countItem = countItems[j];
-                            numberOfCardsInRedraftDeck += countItem;
-                            for (var k = 0; k < countItem; k++)
-                            {
-                                cardIds.Append("-" + cardId);
-                            }
+                            cardIds.Append("-" + cardId);
                         }
                     }
                 }
