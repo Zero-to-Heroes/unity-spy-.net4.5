@@ -1083,7 +1083,7 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\Daedin\\.nuget\\packages\\": {}
+    "E:\\cache\\nuget": {}
   },
   "project": {
     "version": "1.0.0",
@@ -1091,7 +1091,7 @@
       "projectUniqueName": "E:\\Source\\zerotoheroes\\forks\\unityspy-2\\UnitySpy.Gui\\UnitySpy.Gui.csproj",
       "projectName": "UnitySpy.Gui",
       "projectPath": "E:\\Source\\zerotoheroes\\forks\\unityspy-2\\UnitySpy.Gui\\UnitySpy.Gui.csproj",
-      "packagesPath": "C:\\Users\\Daedin\\.nuget\\packages\\",
+      "packagesPath": "E:\\cache\\nuget",
       "outputPath": "E:\\Source\\zerotoheroes\\forks\\unityspy-2\\UnitySpy.Gui\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
