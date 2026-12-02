@@ -3,6 +3,7 @@
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Text.RegularExpressions;
     using JetBrains.Annotations;
 
     internal static class QuestsReader
@@ -117,30 +118,38 @@
                     }
 
                     var progressByStat = ReadStatProgress(story);
-                    string missionDescription = Locale(mission["m_description"]);
+                    // m_description is the journal story ("See Story"). The quest line is the stat objective.
+                    string quotaContext = Locale(mission["m_multiQuotaContextDescription"]);
                     int objectiveType = objective["m_statObjectiveType"];
                     if (objectiveType == StatObjectiveStat)
                     {
                         int statId = objective["m_statId"];
                         int quota = FirstThresholdQuota(thresholds, objectiveId);
-                        AddJourneyQuest(journeyQuests, missionDescription, progressByStat, statId, quota);
+                        stats.TryGetValue(statId, out dynamic stat);
+                        AddJourneyQuest(
+                            journeyQuests,
+                            StatDescriptor(stat),
+                            quotaContext,
+                            progressByStat,
+                            statId,
+                            quota);
                     }
                     else if (objectiveType == StatObjectiveValidator)
                     {
                         int validatorId = objective["m_validatorId"];
                         var matchingGoals = goals.Where(goal => (int)goal["m_statValidatorId"] == validatorId).ToList();
-                        var several = matchingGoals.Count > 1;
                         foreach (var goal in matchingGoals)
                         {
                             int statId = goal["m_statId"];
                             int quota = goal["m_quota"];
-                            string description = missionDescription;
-                            if (several && stats.TryGetValue(statId, out dynamic stat))
-                            {
-                                description = Locale(stat["m_statProgressDescriptor"]) ?? missionDescription;
-                            }
-
-                            AddJourneyQuest(journeyQuests, description, progressByStat, statId, quota);
+                            stats.TryGetValue(statId, out dynamic stat);
+                            AddJourneyQuest(
+                                journeyQuests,
+                                StatDescriptor(stat),
+                                quotaContext,
+                                progressByStat,
+                                statId,
+                                quota);
                         }
                     }
                 }
@@ -153,9 +162,12 @@
             return journeyQuests;
         }
 
+        private static readonly Regex PluralRule = new Regex(@"\|4\(([^)]*)\)", RegexOptions.Compiled);
+
         private static void AddJourneyQuest(
             List<JourneyQuestInfo> journeyQuests,
             string description,
+            string quotaContext,
             Dictionary<int, int> progressByStat,
             int statId,
             int quota)
@@ -165,15 +177,68 @@
                 return;
             }
 
-            var text = description.Replace("$q", quota.ToString()).Replace("[x]", string.Empty);
-
             progressByStat.TryGetValue(statId, out var progress);
+            var text = FormatObjective(description, quota, progress);
+            if (!string.IsNullOrWhiteSpace(quotaContext))
+            {
+                text = text + "\n" + quotaContext.Trim();
+            }
+
             journeyQuests.Add(new JourneyQuestInfo
             {
                 Description = text,
                 Progress = progress,
                 Quota = quota,
             });
+        }
+
+        // Stat descriptors use $q for the quota, $p for progress, and |4(one,other) for plurals.
+        // Quota 1 takes the first form. Any other quota takes the second.
+        private static string FormatObjective(string description, int quota, int progress)
+        {
+            var text = description
+                .Replace("$q", quota.ToString())
+                .Replace("$p", progress.ToString())
+                .Replace("[x]", string.Empty);
+            return PluralRule.Replace(text, match =>
+            {
+                var forms = match.Groups[1].Value.Split(',');
+                if (forms.Length == 0)
+                {
+                    return string.Empty;
+                }
+
+                var number = NumberBefore(text, match.Index, quota);
+                var form = number == 1 ? 0 : 1;
+                if (form >= forms.Length)
+                {
+                    form = forms.Length - 1;
+                }
+
+                return forms[form].Trim();
+            });
+        }
+
+        private static int NumberBefore(string text, int index, int fallback)
+        {
+            var cursor = index - 1;
+            while (cursor >= 0 && char.IsWhiteSpace(text[cursor]))
+            {
+                cursor--;
+            }
+
+            var end = cursor;
+            while (cursor >= 0 && char.IsDigit(text[cursor]))
+            {
+                cursor--;
+            }
+
+            if (end < 0 || cursor == end)
+            {
+                return fallback;
+            }
+
+            return int.TryParse(text.Substring(cursor + 1, end - cursor), out var number) ? number : fallback;
         }
 
         private static Dictionary<int, int> ReadStatProgress(dynamic story)
@@ -259,6 +324,16 @@
             }
 
             return records;
+        }
+
+        private static string StatDescriptor(dynamic stat)
+        {
+            if (stat == null)
+            {
+                return null;
+            }
+
+            return Locale(stat["m_statProgressDescriptor"]);
         }
 
         private static string Locale(dynamic locValue)
