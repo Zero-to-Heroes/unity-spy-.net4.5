@@ -165,6 +165,7 @@
     <Compile Include="Detail\Battlegrounds\BattlegroundsGame.cs" />
     <Compile Include="Detail\Battlegrounds\BattlegroundsInfo.cs" />
     <Compile Include="Detail\Battlegrounds\BattlegroundsInfoReader.cs" />
+    <Compile Include="Detail\Battlegrounds\DarkParadoxGuideReader.cs" />
     <Compile Include="Detail\Battlegrounds\BattlegroundsPlayer.cs" />
     <Compile Include="Detail\Collection\DustInfoCard.cs" />
     <Compile Include="Detail\Collection\CollectionCardRecordReader.cs" />

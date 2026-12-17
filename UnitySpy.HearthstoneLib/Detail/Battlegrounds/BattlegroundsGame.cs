@@ -10,6 +10,8 @@ namespace HackF5.UnitySpy.HearthstoneLib.Detail.Battlegrounds
     {
         public IReadOnlyList<IBattlegroundsPlayer> Players { get; set;  }
 
+        public GuideMinion DarkParadox { get; set; }
+
         public IReadOnlyList<int> AvailableRaces { get; set; }
     }
 }

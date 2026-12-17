@@ -6,6 +6,7 @@ namespace HackF5.UnitySpy.HearthstoneLib.Detail
     internal class HearthstoneImage : IDisposable
     {
         private readonly IAssemblyImage image;
+        internal readonly Battlegrounds.DarkParadoxGuideReader DarkParadoxGuide = new Battlegrounds.DarkParadoxGuideReader();
         private bool disposed;
 
         // Structural hints only: remember which slot of the (live, re-resolved) service-locator entries array /

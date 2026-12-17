@@ -215,6 +215,7 @@ namespace HackF5.UnitySpy.HearthstoneLib.Detail.Battlegrounds
             {
                 Players = playersList,
                 AvailableRaces = races,
+                DarkParadox = image.DarkParadoxGuide.Read(image, (object)gameState),
             };
 
             var netCacheValues = image.GetService("NetCache")?["m_netCache"]?["valueSlots"];
