@@ -189,6 +189,10 @@ namespace HackF5.UnitySpy.HearthstoneLib
 
         public QuestsLog GetQuests() => QuestsReader.ReadQuests(this.image);
 
+        private readonly TavernBrawlRewardReader brawlRewardReader = new TavernBrawlRewardReader();
+
+        public TavernBrawlReward GetTavernBrawlReward() => this.brawlRewardReader.Read(this.image);
+
         public BlackMarketInfo GetBlackMarketInfo() => BlackMarketInfoReader.Read(this.image);
 
         public PlayerProfileInfo GetPlayerProfileInfo() => PlayerProfileInfoReader.ReadPlayerProfileInfo(this.image);

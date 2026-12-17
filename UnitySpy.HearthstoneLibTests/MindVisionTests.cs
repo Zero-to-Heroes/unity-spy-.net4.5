@@ -544,6 +544,19 @@
         }
 
         [TestMethod]
+        public void RejectsPreviousBrawlRecordAfterRotation()
+        {
+            var reader = new Detail.TavernBrawlRewardReader();
+            var first = new IntPtr(1);
+            Assert.IsFalse(reader.IsCurrentRecord(1106, IntPtr.Zero));
+            Assert.IsTrue(reader.IsCurrentRecord(1106, first));
+            Assert.IsTrue(reader.IsCurrentRecord(1106, first));
+            Assert.IsFalse(reader.IsCurrentRecord(1107, first));
+            Assert.IsFalse(reader.IsCurrentRecord(1107, first));
+            Assert.IsTrue(reader.IsCurrentRecord(1107, new IntPtr(2)));
+        }
+
+        [TestMethod]
         [TestCategory("Regression")]
         public void TestGetBlackMarketInfo()
         {
